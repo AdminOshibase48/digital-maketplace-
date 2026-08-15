@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechHaven - Toko Gadget Online</title>
+    
+    <!-- Memuat Tailwind CSS untuk Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Memuat Font Google (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Memuat Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Mencegah scroll horizontal */
+            overflow-x: hidden; 
+        }
+        /* Transisi halus untuk sidebar keranjang */
+        .cart-sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+        .chat-widget {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 relative">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm fixed w-full top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <i class="fa-solid fa-store text-indigo-600 text-2xl mr-2"></i>
+                    <span class="font-bold text-xl text-gray-900">TechHaven</span>
+                </div>
+                
+                <!-- Search Bar (Desktop) -->
+                <div class="hidden md:flex flex-1 justify-center px-8">
+                    <div class="w-full max-w-lg relative">
+                        <input type="text" class="w-full bg-gray-100 rounded-full py-2 pl-4 pr-10 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Cari gadget terbaru...">
+                        <i class="fa-solid fa-search absolute right-4 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Cart Button -->
+                <div class="flex items-center">
+                    <button id="cartBtn" class="relative p-2 text-gray-600 hover:text-indigo-600 focus:outline-none transition-colors">
+                        <i class="fa-solid fa-cart-shopping text-2xl"></i>
+                        <span id="cartBadge" class="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center transform translate-x-1 -translate-y-1 hidden">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="pt-24 pb-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-10 md:mb-0 text-center md:text-left">
+                <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 leading-tight mb-4">
+                    Upgrade Gaya Hidup Digitalmu.
+                </h1>
+                <p class="text-lg text-gray-600 mb-8">
+                    Temukan koleksi gadget terbaru dan aksesoris premium dengan harga terbaik. Pengiriman cepat dan bergaransi resmi.
+                </p>
+                <button class="bg-indigo-600 text-white px-8 py-3 rounded-full font-semibold hover:bg-indigo-700 transition shadow-lg hover:shadow-xl">
+                    Mulai Belanja
+                </button>
+            </div>
+            <div class="md:w-1/2 flex justify-center">
+                <img src="https://placehold.co/600x400/e0e7ff/4f46e5?text=Gadget+Promo" alt="Promo" class="rounded-2xl shadow-2xl object-cover">
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h2 class="text-2xl font-bold text-gray-900 mb-8 border-b pb-2">Produk Pilihan</h2>
+        
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <!-- Produk akan di-render oleh JavaScript di sini -->
+        </div>
+    </div>
+
+    <!-- Overlay Transparan untuk Keranjang -->
+    <div id="cartOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden transition-opacity"></div>
+
+    <!-- Cart Sidebar (Kanan) -->
+    <div id="cartSidebar" class="cart-sidebar fixed top-0 right-0 h-full w-full sm:w-96 bg-white shadow-2xl z-50 transform translate-x-full flex flex-col">
+        <div class="flex justify-between items-center p-4 border-b">
+            <h2 class="text-lg font-bold text-gray-900"><i class="fa-solid fa-cart-shopping mr-2"></i> Keranjang Saya</h2>
+            <button id="closeCartBtn" class="text-gray-500 hover:text-red-500 p-2 focus:outline-none">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- Daftar Item di Keranjang -->
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Item akan muncul di sini -->
+            <div class="text-center text-gray-500 mt-10" id="emptyCartMsg">
+                Keranjang Anda masih kosong.
+            </div>
+        </div>
+
+        <!-- Bagian Checkout -->
+        <div class="border-t p-4 bg-gray-50">
+            <div class="flex justify-between items-center mb-4 text-lg font-bold">
+                <span>Total:</span>
+                <span id="cartTotal" class="text-indigo-600">Rp 0</span>
+            </div>
+            <button id="checkoutBtn" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                Checkout Sekarang
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating CS Widget -->
+    <div class="fixed bottom-6 right-6 z-30">
+        <!-- Area Chat Box (Awalnya tersembunyi) -->
+        <div id="chatBox" class="chat-widget hidden absolute bottom-16 right-0 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden transform scale-95 origin-bottom-right">
+            <!-- Header Chat -->
+            <div class="bg-indigo-600 p-4 text-white flex justify-between items-center">
+                <div class="flex items-center">
+                    <div class="h-8 w-8 bg-white rounded-full flex items-center justify-center mr-3">
+                        <i class="fa-solid fa-headset text-indigo-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm">CS TechHaven</h3>
+                        <p class="text-xs text-indigo-200">Online</p>
+                    </div>
+                </div>
+                <button id="closeChatBtn" class="text-white hover:text-gray-200"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <!-- Body Chat -->
+            <div class="p-4 h-64 overflow-y-auto bg-gray-50" id="chatMessages">
+                <div class="flex mb-4">
+                    <div class="bg-indigo-100 text-indigo-900 rounded-lg rounded-tl-none p-3 max-w-[85%] text-sm shadow-sm">
+                        Halo! 👋 Selamat datang di TechHaven. Ada yang bisa kami bantu seputar produk hari ini?
+                    </div>
+                </div>
+            </div>
+            <!-- Input Chat -->
+            <div class="p-3 bg-white border-t flex items-center">
+                <input type="text" id="chatInput" class="flex-1 border rounded-full px-4 py-2 text-sm focus:outline-none focus:border-indigo-500" placeholder="Ketik pesan...">
+                <button id="sendChatBtn" class="ml-2 bg-indigo-600 text-white rounded-full h-9 w-9 flex items-center justify-center hover:bg-indigo-700">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tombol Buka Chat -->
+        <button id="openChatBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white h-14 w-14 rounded-full shadow-xl flex items-center justify-center text-2xl transition transform hover:scale-110 focus:outline-none">
+            <i class="fa-solid fa-comment-dots"></i>
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8 text-center text-sm">
+        <p>&copy; 2026 TechHaven. Semua Hak Dilindungi.</p>
+    </footer>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform transition-transform translate-x-full duration-300 z-50">
+        Berhasil ditambahkan ke keranjang!
+    </div>
+
+    <script>
+        // Data Produk Dummy
+        const products = [
+            { id: 1, name: "Headphone Nirkabel Pro X", price: 1250000, img: "https://placehold.co/400x300/f3f4f6/374151?text=Headphone+Pro" },
+            { id: 2, name: "Smartwatch Fit Series 5", price: 899000, img: "https://placehold.co/400x300/f3f4f6/374151?text=Smartwatch" },
+            { id: 3, name: "Kamera Mirrorless Alpha", price: 8500000, img: "https://placehold.co/400x300/f3f4f6/374151?text=Kamera+Alpha" },
+            { id: 4, name: "Powerbank Fast Charge 20000mAh", price: 350000, img: "https://placehold.co/400x300/f3f4f6/374151?text=Powerbank" },
+            { id: 5, name: "Keyboard Mekanikal RGB", price: 750000, img: "https://placehold.co/400x300/f3f4f6/374151?text=Keyboard+RGB" },
+            { id: 6, name: "Mouse Gaming Super Ringan", price: 450000, img: "https://placehold.co/400x300/f3f4f6/374151?text=Mouse+Gaming" },
+            { id: 7, name: "Tablet Gambar Digital", price: 2100000, img: "https://placehold.co/400x300/f3f4f6/374151?text=Tablet+Gambar" },
+            { id: 8, name: "Speaker Bluetooth Mini", price: 299000, img: "https://placehold.co/400x300/f3f4f6/374151?text=Speaker+Mini" }
+        ];
+
+        // State Keranjang
+        let cart = [];
+
+        // Utilitas Format Uang
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        };
+
+        // Render Produk ke Layar
+        const productGrid = document.getElementById('productGrid');
+        
+        products.forEach(product => {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-100 overflow-hidden flex flex-col relative';
+            card.innerHTML = `
+                <img src="${product.img}" alt="${product.name}" class="w-full h-48 object-cover">
+                <div class="p-5 flex flex-col flex-grow">
+                    <h3 class="font-semibold text-gray-800 mb-2">${product.name}</h3>
+                    <p class="text-indigo-600 font-bold text-lg mt-auto">${formatRupiah(product.price)}</p>
+                    <button onclick="addToCart(${product.id})" class="mt-4 w-full bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white py-2 rounded-lg font-semibold transition-colors duration-200">
+                        Tambah ke Keranjang
+                    </button>
+                </div>
+            `;
+            productGrid.appendChild(card);
+        });
+
+        // Elemen DOM Keranjang
+        const cartBtn = document.getElementById('cartBtn');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        const cartSidebar = document.getElementById('cartSidebar');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartBadge = document.getElementById('cartBadge');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const emptyCartMsg = document.getElementById('emptyCartMsg');
+        const cartTotal = document.getElementById('cartTotal');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const toast = document.getElementById('toast');
+
+        // Toggle Keranjang
+        const toggleCart = () => {
+            const isClosed = cartSidebar.classList.contains('translate-x-full');
+            if (isClosed) {
+                cartSidebar.classList.remove('translate-x-full');
+                cartOverlay.classList.remove('hidden');
+            } else {
+                cartSidebar.classList.add('translate-x-full');
+                cartOverlay.classList.add('hidden');
+            }
+        };
+
+        cartBtn.addEventListener('click', toggleCart);
+        closeCartBtn.addEventListener('click', toggleCart);
+        cartOverlay.addEventListener('click', toggleCart);
+
+        // Fungsi Menambah Item ke Keranjang
+        window.addToCart = (productId) => {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            
+            updateCartUI();
+            showToast();
+        };
+
+        // Fungsi Mengurangi/Menghapus Item
+        window.updateQty = (productId, change) => {
+            const itemIndex = cart.findIndex(item => item.id === productId);
+            if (itemIndex > -1) {
+                cart[itemIndex].qty += change;
+                if (cart[itemIndex].qty <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+                updateCartUI();
+            }
+        };
+
+        // Memperbarui Tampilan Keranjang
+        const updateCartUI = () => {
+            // Update Badge
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            if (totalItems > 0) {
+                cartBadge.textContent = totalItems;
+                cartBadge.classList.remove('hidden');
+            } else {
+                cartBadge.classList.add('hidden');
+            }
+
+            // Update List Item di Sidebar
+            cartItemsContainer.innerHTML = '';
+            let totalPrice = 0;
+
+            if (cart.length === 0) {
+                cartItemsContainer.appendChild(emptyCartMsg);
+                emptyCartMsg.style.display = 'block';
+                checkoutBtn.disabled = true;
+            } else {
+                emptyCartMsg.style.display = 'none';
+                checkoutBtn.disabled = false;
+
+                cart.forEach(item => {
+                    totalPrice += item.price * item.qty;
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'flex items-center gap-4 bg-white p-3 rounded-lg border';
+                    itemEl.innerHTML = `
+                        <img src="${item.img}" class="w-16 h-16 rounded object-cover">
+                        <div class="flex-1">
+                            <h4 class="text-sm font-semibold text-gray-800 leading-tight">${item.name}</h4>
+                            <p class="text-indigo-600 font-bold text-sm">${formatRupiah(item.price)}</p>
+                            <div class="flex items-center mt-2 space-x-3">
+                                <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">-</button>
+                                <span class="text-sm font-bold">${item.qty}</span>
+                                <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">+</button>
+                            </div>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(itemEl);
+                });
+            }
+
+            cartTotal.textContent = formatRupiah(totalPrice);
+        };
+
+        // Fungsi Menampilkan Notifikasi (Toast)
+        const showToast = () => {
+            toast.classList.remove('translate-x-full');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        };
+
+        checkoutBtn.addEventListener('click', () => {
+            // Mengganti alert default dengan membuat elemen pesan kustom (Sesuai aturan)
+            cartItemsContainer.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full text-center">
+                    <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center text-3xl mb-4">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Checkout Berhasil!</h3>
+                    <p class="text-gray-500 text-sm">Pesanan Anda sedang diproses. Terima kasih telah berbelanja.</p>
+                </div>
+            `;
+            cart = [];
+            updateCartUI();
+            cartItemsContainer.innerHTML = ''; // bersihkan setelah updateUI dipanggil
+            checkoutBtn.disabled = true;
+        });
+
+        // Logika Widget Chat CS
+        const openChatBtn = document.getElementById('openChatBtn');
+        const closeChatBtn = document.getElementById('closeChatBtn');
+        const chatBox = document.getElementById('chatBox');
+        const chatInput = document.getElementById('chatInput');
+        const sendChatBtn = document.getElementById('sendChatBtn');
+        const chatMessages = document.getElementById('chatMessages');
+
+        const toggleChat = () => {
+            if (chatBox.classList.contains('hidden')) {
+                chatBox.classList.remove('hidden');
+                // Efek pop-up
+                setTimeout(() => {
+                    chatBox.classList.remove('scale-95', 'opacity-0');
+                    chatBox.classList.add('scale-100', 'opacity-100');
+                }, 10);
+                openChatBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            } else {
+                chatBox.classList.remove('scale-100', 'opacity-100');
+                chatBox.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    chatBox.classList.add('hidden');
+                }, 300);
+                openChatBtn.innerHTML = '<i class="fa-solid fa-comment-dots"></i>';
+            }
+        };
+
+        openChatBtn.addEventListener('click', toggleChat);
+        closeChatBtn.addEventListener('click', toggleChat);
+
+        // State Histori Chat untuk Gemini
+        let chatHistory = [];
+        const systemPrompt = "Anda adalah asisten Customer Service yang ramah, profesional, dan interaktif dari toko gadget online bernama 'TechHaven'. Jawab pertanyaan pelanggan dengan singkat, sopan, dan informatif (gunakan bahasa Indonesia). Anda memiliki pengetahuan tentang produk yang kami jual seperti headphone, smartwatch, kamera, powerbank, keyboard mekanikal, mouse gaming, tablet gambar, dan speaker mini. Berikan rekomendasi jika diminta.";
+
+        // Fungsi Kirim Pesan Terintegrasi Gemini API
+        const sendMessage = async () => {
+            const text = chatInput.value.trim();
+            if (text === '') return;
+
+            // 1. Tambah pesan user ke UI
+            const userMsg = document.createElement('div');
+            userMsg.className = 'flex mb-4 justify-end';
+            userMsg.innerHTML = `
+                <div class="bg-indigo-600 text-white rounded-lg rounded-tr-none p-3 max-w-[85%] text-sm shadow-sm">
+                    ${text}
+                </div>
+            `;
+            chatMessages.appendChild(userMsg);
+            chatInput.value = '';
+            
+            // Scroll ke bawah
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // 2. Simpan pesan pengguna ke histori
+            chatHistory.push({ role: "user", parts: [{ text: text }] });
+
+            // 3. Tampilkan indikator "Sedang mengetik..."
+            const typingIndicator = document.createElement('div');
+            typingIndicator.id = 'typingIndicator';
+            typingIndicator.className = 'flex mb-4';
+            typingIndicator.innerHTML = `
+                <div class="bg-indigo-100 text-indigo-900 rounded-lg rounded-tl-none p-3 text-sm shadow-sm flex items-center space-x-1">
+                    <div class="w-2 h-2 bg-indigo-500 rounded-full animate-bounce"></div>
+                    <div class="w-2 h-2 bg-indigo-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                    <div class="w-2 h-2 bg-indigo-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                </div>
+            `;
+            chatMessages.appendChild(typingIndicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Nonaktifkan input sementara API dipanggil
+            chatInput.disabled = true;
+            sendChatBtn.disabled = true;
+
+            // 4. Panggil Gemini API
+            try {
+                const apiKey = ""; // API Key dikelola otomatis oleh Canvas
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: chatHistory,
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                // Hapus indikator mengetik
+                typingIndicator.remove();
+
+                if (result.candidates && result.candidates.length > 0) {
+                    const botReply = result.candidates[0].content.parts[0].text;
+                    
+                    // Simpan respon bot ke histori percakapan
+                    chatHistory.push({ role: "model", parts: [{ text: botReply }] });
+
+                    // Tampilkan pesan bot ke UI
+                    const botMsg = document.createElement('div');
+                    botMsg.className = 'flex mb-4';
+                    // Menambahkan properti whitespace-pre-wrap agar format teks/paragraf dari AI terjaga
+                    botMsg.innerHTML = `
+                        <div class="bg-indigo-100 text-indigo-900 rounded-lg rounded-tl-none p-3 max-w-[85%] text-sm shadow-sm whitespace-pre-wrap">
+                            ${botReply}
+                        </div>
+                    `;
+                    chatMessages.appendChild(botMsg);
+                } else {
+                    throw new Error("Respon API tidak valid");
+                }
+            } catch (error) {
+                console.error("Gagal menghubungi Gemini API:", error);
+                typingIndicator.remove();
+                
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'flex mb-4';
+                errorMsg.innerHTML = `
+                    <div class="bg-red-100 text-red-700 rounded-lg rounded-tl-none p-3 max-w-[85%] text-sm shadow-sm">
+                        Maaf, CS AI kami sedang mengalami kendala jaringan. Silakan coba lagi.
+                    </div>
+                `;
+                chatMessages.appendChild(errorMsg);
+            } finally {
+                // Aktifkan input kembali
+                chatInput.disabled = false;
+                sendChatBtn.disabled = false;
+                chatInput.focus();
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        };
+
+        sendChatBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+    </script>
+</body>
+</html>
